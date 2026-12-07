@@ -172,6 +172,8 @@ func (s *CachedLIDMap) GetManyLIDsForPNs(ctx context.Context, pns []types.JID) (
 			`SELECT lid, pn FROM whatsmeow_lid_map WHERE pn = ANY($1)`,
 			PostgresArrayWrapper(missingPNs),
 		))
+	} else if len(missingPNs) > 32766 { // SQLite variable limit
+		res = convertLIDRow.NewRowIter(s.db.Query(ctx, getAllLIDMappingsQuery))
 	} else {
 		placeholders := make([]string, len(missingPNs))
 		for i := range missingPNs {
